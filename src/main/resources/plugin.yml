@@ -1,0 +1,31 @@
+name: LwKits
+version: '${project.version}'
+main: ru.decryptovsky.lwkits.LwKits
+api-version: '1.21'
+authors: [decryptovsky]
+description: Киты с точным сохранением слотов, правами и GUI просмотра
+author: InkVortexOff
+softdepend: [LwAntiRelog]
+
+commands:
+  kit:
+    description: Управление и получение китов
+    usage: /kit <название> | create | setinv | setperm | give | gui | list | delete | reload
+    aliases: [lwkit, kits]
+
+permissions:
+  lwkits.use:
+    description: Базовый доступ к получению китов
+    default: true
+  lwkits.gui:
+    description: Просмотр китов через /kit gui
+    default: true
+  lwkits.admin:
+    description: Все административные команды LwKits
+    default: op
+  lwkits.bypass.cooldown:
+    description: Игнорировать кулдаун китов
+    default: op
+  lwkits.kit.*:
+    description: Доступ ко всем китам
+    default: false

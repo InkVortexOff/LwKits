@@ -1,0 +1,137 @@
+# ┌──────────────────────────────────────────────────────────────┐
+# │  LwKits — киты с точным сохранением слотов и GUI просмотра    │
+# └──────────────────────────────────────────────────────────────┘
+# Тексты поддерживают MiniMessage (<gradient:...>, <bold>, <#ff0000>)
+# и старые &-коды (&a, &l, &#ff0000).
+
+storage:
+  # yaml  — kits.yml + claims.yml (один сервер)
+  # mysql — общее хранилище китов, кулдаунов и лога выдач (сеть)
+  type: yaml
+  table-prefix: "lwkits_"
+  mysql:
+    host: 127.0.0.1
+    port: 3306
+    database: minecraft
+    user: root
+    password: ""
+    use-ssl: false
+  # Если MySQL недоступен — работать на YAML вместо падения
+  fallback-to-yaml: true
+
+settings:
+  # Подробные логи в консоль
+  debug: false
+
+  # Допустимые имена китов (буквы, цифры, «_» и «-», до 32 символов)
+  kit-name-pattern: "^[\\p{L}\\p{N}_-]{1,32}$"
+
+  # Обязательный префикс для кастомного права кита (команда /kit setperm)
+  permission-prefix: "lwkits.kit."
+
+  delivery:
+    # Что делать, если в инвентаре нет места:
+    # drop  — выбросить остаток на пол
+    # error — отказать и не выдавать кит (инвентарь не меняется)
+    overflow: drop
+    # Открывать GUI кита сразу после выдачи
+    open-gui-after-give: false
+    # Автонадевать броню из кита в пустые слоты брони
+    auto-equip-armor: true
+
+  restrictions:
+    # Не выдавать кит, пока игрок в бою (нужен LwAntiRelog)
+    combat: true
+
+  gui:
+    # Высота GUI в строках (5 или 6; предметы занимают 41 слот)
+    rows: 6
+    # Заполнитель пустых слотов (AIR — без заполнителя)
+    filler: GRAY_STAINED_GLASS_PANE
+
+  logs:
+    # Сколько записей /kit logs показывать по умолчанию
+    default-limit: 10
+
+messages:
+  prefix: "<gray>⎰ <gradient:#38BDF8:#818CF8><bold>LwKits</bold></gradient> <gray>⎱</gray> "
+
+  no-permission: "<red>● Недостаточно прав."
+  players-only: "<red>● Команда доступна только игрокам."
+  usage: "<gray>● <white>/kit <кит></white>, <white>/kit gui</white>, <white>/kit help</white>"
+  usage-admin: "<gray>● <white>/kit create</white>, <white>/kit setinv</white>, <white>/kit setperm</white>, <white>/kit setcooldown</white>, <white>/kit give</white>, <white>/kit edit</white>, <white>/kit delete</white>, <white>/kit logs</white>, <white>/kit reload</white>"
+
+  kit-created: "<green>● Кит <white>%kit%</white> создан. Заполни его: <white>/kit setinv %kit%</white>"
+  kit-exists: "<red>● Кит <white>%kit%</white> уже существует."
+  kit-missing: "<red>● Кит <white>%kit%</white> не найден."
+  invalid-name: "<red>● Недопустимое имя кита. Разрешены буквы, цифры, «_» и «-», до 32 символов."
+  setinv-done: "<green>● Инвентарь сохранён в кит <white>%kit%</white> <dark_gray>(предметов: <white>%count%</white>)"
+  setperm-done: "<green>● Киту <white>%kit%</white> назначено право <white>%permission%</white>."
+  setperm-invalid: "<red>● Право должно начинаться с <white>%prefix%</white>, получено: <white>%permission%</white>."
+  setcooldown-done: "<green>● Киту <white>%kit%</white> установлен кулдаун <white>%time%</white>."
+  setcooldown-off: "<green>● Кулдаун кита <white>%kit%</white> отключён."
+  setcooldown-invalid: "<red>● Неверный формат времени. Пример: <white>60s</white>, <white>30m</white>, <white>2h</white>, <white>1d</white>."
+
+  kit-given: "<green>● Кит <white>%kit%</white> выдан игроку <white>%player%</white>."
+  kit-received: "<green>● Ты получил кит <white>%kit%</white>."
+  player-missing: "<red>● Игрок <white>%player%</white> не в сети."
+  kit-denied: "<red>● У тебя нет доступа к киту <white>%kit%</white>."
+  kit-cooldown: "<red>● Кит <white>%kit%</white> будет доступен через <white>%time%</white>."
+  kit-combat: "<red>● Нельзя брать кит <white>%kit%</white> во время боя."
+  inventory-full: "<red>● В инвентаре нет места для кита <white>%kit%</white>."
+  kit-dropped: "<yellow>● Часть предметов кита <white>%kit%</white> выпала на землю."
+  kit-deleted: "<green>● Кит <white>%kit%</white> удалён."
+  reload: "<green>● Конфигурация перезагружена. Загружено китов: <white>%count%</white>."
+
+  kit-list-header: "<dark_gray>─── <gradient:#38BDF8:#818CF8><bold>Киты</bold></gradient> <dark_gray>(%count%)"
+  kit-list-entry: "<gray>● <white>%kit%</white> <dark_gray>—</dark_gray> <gray>%permission%</gray> <dark_gray>(<white>%count%</white> предм.)"
+  kit-list-empty: "<gray>● Китов пока нет. Создай первый: <white>/kit create <название></white>"
+
+  info-header: "<dark_gray>─── <gradient:#38BDF8:#818CF8><bold>%kit%</bold></gradient> <dark_gray>───"
+  info-permission: "<gray>● Право: <white>%permission%</white>"
+  info-cooldown: "<gray>● Кулдаун: <white>%cooldown%</white>"
+  info-cooldown-none: "нет"
+  info-count: "<gray>● Предметов: <white>%count%</white>"
+  info-last: "<gray>● Последняя выдача: <white>%player%</white> <dark_gray>(%time%)"
+  info-last-none: "<gray>● Выдач ещё не было."
+  info-self-cooldown: "<gray>● Твой кулдаун: <white>%time%</white>"
+
+  logs-header: "<dark_gray>─── <gradient:#38BDF8:#818CF8><bold>Выдачи: %player%</bold></gradient> <dark_gray>(%count%)"
+  logs-entry: "<dark_gray>• <white>%kit%</white> <dark_gray>—</dark_gray> <gray>%time%"
+  logs-empty: "<gray>● Для <white>%player%</white> записей о выдачах нет."
+  logs-invalid-limit: "<red>● Лимит должен быть числом от 1 до 100."
+
+  gui-title: "<dark_gray>Кит: <gradient:#38BDF8:#818CF8><bold>%kit%</bold></gradient>"
+  gui-list-title: "<dark_gray>Киты <gradient:#38BDF8:#818CF8><bold>LwKits</bold></gradient>"
+  gui-list-lore:
+    - "<gray>Право: <white>%permission%</white>"
+    - "<gray>Кулдаун: <white>%cooldown%</white>"
+    - "<gray>Предметов: <white>%count%</white>"
+    - "<gray>Осталось: <white>%remaining%</white>"
+    - ""
+    - "<green>ЛКМ <dark_gray>—</dark_gray> <gray>просмотр"
+    - "<yellow>ПКМ <dark_gray>—</dark_gray> <gray>получить"
+  gui-edit-title: "<dark_gray>Редактор: <gradient:#38BDF8:#818CF8><bold>%kit%</bold></gradient>"
+  gui-readonly: "<red>● Это просмотр кита — забрать предметы нельзя."
+  edit-saved: "<green>● Кит <white>%kit%</white> сохранён."
+
+  help-header: "<dark_gray>─── <gradient:#38BDF8:#818CF8><bold>LwKits</bold></gradient> <dark_gray>───"
+  help-player: "<gray>● <white>Игроку</white>"
+  help-lines-player:
+    - "<dark_gray>• <white>/kit <кит></white> <dark_gray>—</dark_gray> <gray>получить кит"
+    - "<dark_gray>• <white>/kit gui</white> <dark_gray>—</dark_gray> <gray>меню всех доступных китов"
+    - "<dark_gray>• <white>/kit gui <кит></white> <dark_gray>—</dark_gray> <gray>посмотреть содержимое кита"
+    - "<dark_gray>• <white>/kit info <кит></white> <dark_gray>—</dark_gray> <gray>карточка кита"
+  help-admin: "<gray>● <white>Администратору</white>"
+  help-lines-admin:
+    - "<dark_gray>• <white>/kit create <кит></white> <dark_gray>—</dark_gray> <gray>создать пустой кит"
+    - "<dark_gray>• <white>/kit setinv <кит></white> <dark_gray>—</dark_gray> <gray>сохранить свой инвентарь в кит"
+    - "<dark_gray>• <white>/kit edit <кит></white> <dark_gray>—</dark_gray> <gray>редактор содержимого в GUI"
+    - "<dark_gray>• <white>/kit setperm <кит> <право></white> <dark_gray>—</dark_gray> <gray>назначить право на кит"
+    - "<dark_gray>• <white>/kit setcooldown <кит> <время></white> <dark_gray>—</dark_gray> <gray>кулдаун: 60s, 30m, 2h, 1d"
+    - "<dark_gray>• <white>/kit give <игрок> <кит></white> <dark_gray>—</dark_gray> <gray>выдать кит игроку"
+    - "<dark_gray>• <white>/kit list</white> <dark_gray>—</dark_gray> <gray>список китов и прав"
+    - "<dark_gray>• <white>/kit logs <игрок> [лимит]</white> <dark_gray>—</dark_gray> <gray>лог выдач"
+    - "<dark_gray>• <white>/kit delete <кит></white> <dark_gray>—</dark_gray> <gray>удалить кит"
+    - "<dark_gray>• <white>/kit reload</white> <dark_gray>—</dark_gray> <gray>перезагрузить конфигурацию"
+  help-footer: "<dark_gray>─── <gray>LwKits <white>%version%</white> <dark_gray>───"
